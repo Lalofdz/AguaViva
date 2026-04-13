@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AguaViva — Chimalhuacan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#0a3d6b;--agua:#29b6f6;--verde:#00897b;
+  --rojo:#c62828;--acento:#00e5ff;--bg:#07111c;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;
+  font-family:'DM Sans',sans-serif;}
+
+.screen{
+position:absolute;inset:0;
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+opacity:0;pointer-events:none;transition:opacity .7s;overflow:hidden;
+}
+.screen.active{opacity:1;pointer-events:all;}
+
+/* ── INTRO ── */
+#s-intro{background:linear-gradient(170deg,#04111f 0%,#071a10 100%);}
+#introCanvas{position:absolute;inset:0;width:100%;height:100%;}
+.intro-wrap{position:relative;z-index:2;text-align:center;padding:28px 24px;max-width:400px;}
+.itag{
+display:inline-block;padding:5px 16px;
+border:1px solid rgba(0,229,255,.3);border-radius:100px;
+font-size:.68rem;color:var(–acento);letter-spacing:2.5px;text-transform:uppercase;
+margin-bottom:20px;animation:fu .8s .1s both;
+}
+.ititle{
+font-family:‘Syne’,sans-serif;font-weight:900;
+font-size:clamp(2.6rem,11vw,4.4rem);line-height:.95;
+margin-bottom:14px;animation:fu .8s .25s both;
+}
+.ititle span{color:var(–acento);}
+.isub{
+font-size:clamp(.83rem,3.5vw,.97rem);color:rgba(255,255,255,.52);
+line-height:1.65;margin-bottom:34px;animation:fu .8s .4s both;
+}
+.btn-main{
+padding:15px 36px;background:linear-gradient(135deg,#1565c0,#0288d1);
+border:none;border-radius:50px;color:#fff;
+font-family:‘Syne’,sans-serif;font-size:.92rem;font-weight:800;
+cursor:pointer;letter-spacing:.8px;animation:fu .8s .55s both;
+transition:transform .15s;
+}
+.btn-main:active{transform:scale(.96);}
+@keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ── GAME ── */
+#s-game{justify-content:flex-start;background:#0d1117;}
+.game-shell{
+width:100%;height:100%;max-width:430px;
+display:flex;flex-direction:column;
+padding:max(env(safe-area-inset-top,12px),12px) 14px 14px;
+}
+.stats{display:flex;gap:8px;margin-bottom:10px;flex-shrink:0;}
+.stat{
+flex:1;background:rgba(255,255,255,.05);
+border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:9px 10px;
+}
+.slbl{font-size:.58rem;color:rgba(255,255,255,.36);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:3px;}
+.sval{font-family:‘Syne’,sans-serif;font-size:1rem;font-weight:800;}
+.c-green{color:#69f0ae;}.c-blue{color:#29b6f6;}.c-red{color:#ff5252;}
+#gameCanvas{flex:1;width:100%;border-radius:14px;display:block;min-height:0;image-rendering:pixelated;}
+.gctrl{flex-shrink:0;padding-top:10px;display:flex;flex-direction:column;gap:7px;}
+.btn-pipa{
+width:100%;padding:15px;
+background:linear-gradient(135deg,#c62828,#b71c1c);
+border:none;border-radius:12px;color:#fff;
+font-family:‘Syne’,sans-serif;font-size:.88rem;font-weight:800;
+cursor:pointer;letter-spacing:.5px;transition:transform .15s,opacity .2s;
+}
+.btn-pipa:active:not(:disabled){transform:scale(.97);}
+.btn-pipa:disabled{opacity:.33;cursor:not-allowed;}
+.ghint{font-size:.67rem;color:rgba(255,255,255,.28);text-align:center;}
+
+/* ── BLACKOUT ── */
+#s-blackout{background:#000;text-align:center;padding:40px 28px;}
+.bo-t{
+font-family:‘Syne’,sans-serif;font-size:clamp(1.45rem,6vw,2.1rem);font-weight:900;
+line-height:1.25;max-width:440px;
+opacity:0;transform:translateY(22px);transition:opacity .8s,transform .8s;
+}
+.bo-t.show{opacity:1;transform:none;}
+.bo-t .hl{color:var(–acento);}
+.bo-s{
+font-size:clamp(.8rem,3.2vw,.93rem);color:rgba(255,255,255,.42);
+max-width:380px;margin-top:18px;line-height:1.65;
+opacity:0;transition:opacity .8s .5s;
+}
+.bo-s.show{opacity:1;}
+
+/* ── BUILD ── */
+#s-build{
+background:linear-gradient(160deg,#04111f,#060e18);
+justify-content:flex-start;overflow-y:auto;
+padding:max(env(safe-area-inset-top,16px),16px) 16px 28px;
+-webkit-overflow-scrolling:touch;
+}
+.build-inner{width:100%;max-width:440px;margin:0 auto;}
+.bstep-lbl{font-size:.63rem;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
+.dots{display:flex;gap:6px;margin-bottom:18px;}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12);transition:background .35s;}
+.dot.on{background:var(–acento);}
+.bh{font-family:‘Syne’,sans-serif;font-size:1.4rem;font-weight:800;color:var(–acento);margin-bottom:4px;}
+.bsub{font-size:.76rem;color:rgba(255,255,255,.35);margin-bottom:18px;}
+#buildCanvas{
+width:100%;height:230px;border-radius:16px;
+background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+display:block;margin-bottom:16px;image-rendering:pixelated;
+}
+.info-card{
+background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.18);
+border-radius:14px;padding:16px 18px;margin-bottom:16px;
+opacity:0;transform:translateY(10px);transition:all .45s;
+}
+.info-card.show{opacity:1;transform:none;}
+.info-card h3{font-family:‘Syne’,sans-serif;font-size:.92rem;font-weight:800;color:var(–acento);margin-bottom:6px;}
+.info-card p{font-size:.79rem;color:rgba(255,255,255,.58);line-height:1.65;}
+.btn-next{
+width:100%;padding:15px;border:none;border-radius:12px;
+background:linear-gradient(135deg,#00838f,#006064);
+color:#fff;font-family:‘Syne’,sans-serif;font-size:.88rem;font-weight:800;
+cursor:pointer;letter-spacing:.5px;transition:transform .15s;
+}
+.btn-next:active{transform:scale(.97);}
+
+/* ── FUTURE ── */
+#s-future{justify-content:flex-start;background:linear-gradient(170deg,#071a10,#04111f);}
+.fut-shell{
+width:100%;height:100%;max-width:430px;
+display:flex;flex-direction:column;
+padding:max(env(safe-area-inset-top,12px),12px) 14px 14px;
+}
+#futureCanvas{flex:1;width:100%;border-radius:14px;display:block;min-height:0;image-rendering:pixelated;}
+.bgrid{
+display:grid;grid-template-columns:1fr 1fr;gap:8px;
+flex-shrink:0;padding-top:10px;
+}
+.bcard{
+background:rgba(0,230,118,.05);border:1px solid rgba(0,230,118,.18);
+border-radius:10px;padding:10px 12px;
+opacity:0;transform:translateY(8px);transition:all .45s;
+}
+.bcard.show{opacity:1;transform:none;}
+.btitle{font-family:‘Syne’,sans-serif;font-size:.73rem;font-weight:800;color:#69f0ae;margin-bottom:3px;}
+.bval{font-size:.67rem;color:rgba(255,255,255,.43);line-height:1.4;}
+.btn-rain{
+width:100%;padding:15px;border:none;border-radius:12px;margin-top:10px;flex-shrink:0;
+background:linear-gradient(135deg,#1565c0,#0288d1);
+color:#fff;font-family:‘Syne’,sans-serif;font-size:.88rem;font-weight:800;
+cursor:pointer;letter-spacing:.5px;transition:transform .15s;
+}
+.btn-rain:active:not(:disabled){transform:scale(.97);}
+.btn-rain:disabled{opacity:.28;cursor:not-allowed;}
+
+/* ── FINAL ── */
+#s-final{
+background:radial-gradient(ellipse at 50% 55%,#0d3b6e,#040d1a 70%);
+text-align:center;padding:40px 24px;
+overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.flogo{
+font-family:‘Syne’,sans-serif;font-size:clamp(2.2rem,9vw,3.2rem);font-weight:900;
+color:var(–acento);letter-spacing:-1px;margin-bottom:8px;animation:fu .8s both;
+}
+.ftag{
+font-size:clamp(.8rem,3vw,.93rem);color:rgba(255,255,255,.48);
+margin-bottom:28px;line-height:1.7;animation:fu .8s .2s both;
+}
+.ftag strong{color:#fff;}
+.fgrid{
+display:grid;grid-template-columns:1fr 1fr;gap:10px;
+max-width:380px;margin:0 auto 26px;animation:fu .8s .35s both;
+}
+.fstat{
+background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+border-radius:13px;padding:15px 10px;
+}
+.fnum{font-family:‘Syne’,sans-serif;font-size:1.55rem;font-weight:900;color:var(–acento);}
+.flbl{font-size:.62rem;color:rgba(255,255,255,.33);margin-top:4px;text-transform:uppercase;letter-spacing:1px;}
+.fteam{font-size:.77rem;color:rgba(255,255,255,.27);line-height:1.8;animation:fu .8s .5s both;}
+.fteam strong{color:rgba(255,255,255,.55);}
+.btn-restart{
+margin-top:22px;padding:12px 28px;background:transparent;
+border:1px solid rgba(0,229,255,.33);border-radius:50px;color:var(–acento);
+font-family:‘Syne’,sans-serif;font-size:.8rem;font-weight:700;
+cursor:pointer;transition:background .2s;letter-spacing:.5px;animation:fu .8s .65s both;
+}
+.btn-restart:active{background:rgba(0,229,255,.1);}
+
+/* money pop */
+.mpop{
+position:fixed;z-index:999;pointer-events:none;
+font-family:‘Syne’,sans-serif;font-size:1rem;font-weight:800;color:#ff5252;
+animation:mpopAnim .85s ease-out forwards;
+}
+@keyframes mpopAnim{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-52px);opacity:0}}
+</style>
+
+</head>
+<body>
+
+<!-- INTRO -->
+
+<div class="screen active" id="s-intro">
+  <canvas id="introCanvas"></canvas>
+  <div class="intro-wrap">
+    <div class="itag">Chimalhuacan, Estado de Mexico</div>
+    <div class="ititle">Agua<span>Viva</span></div>
+    <p class="isub">Una historia sobre el problema del agua en las colonias marginadas y la solucion que construimos juntos.</p>
+    <button class="btn-main" id="btnStart">Comenzar experiencia</button>
+  </div>
+</div>
+
+<!-- GAME -->
+
+<div class="screen" id="s-game">
+  <div class="game-shell">
+    <div class="stats">
+      <div class="stat"><div class="slbl">Dinero</div><div class="sval c-green" id="moneyVal">$2,100</div></div>
+      <div class="stat"><div class="slbl">Agua</div><div class="sval c-blue" id="waterVal">Sin agua</div></div>
+      <div class="stat"><div class="slbl">Estres</div><div class="sval c-red" id="stressVal">0%</div></div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <div class="gctrl">
+      <button class="btn-pipa" id="btnPipa">Pedir pipa de agua  —  cuesta $700</button>
+      <div class="ghint" id="gameHint">El salario mensual alcanza para muy poco mas</div>
+    </div>
+  </div>
+</div>
+
+<!-- BLACKOUT -->
+
+<div class="screen" id="s-blackout">
+  <div class="bo-t" id="boT">Esto pasa <span class="hl">cada semana</span>.<br>Miles de familias en Chimalhuacan.</div>
+  <div class="bo-s" id="boS">Pero existe una solucion que cambia todo — sin pipas, sin depender de nadie externo.</div>
+</div>
+
+<!-- BUILD -->
+
+<div class="screen" id="s-build">
+  <div class="build-inner">
+    <div class="bstep-lbl">Conoce el sistema</div>
+    <div class="dots" id="dots"></div>
+    <div class="bh">Como funciona</div>
+    <div class="bsub">Presiona el boton para revelar cada parte</div>
+    <canvas id="buildCanvas"></canvas>
+    <div class="info-card" id="infoCard">
+      <h3 id="infoT"></h3>
+      <p id="infoD"></p>
+    </div>
+    <button class="btn-next" id="btnNext">Ver primera parte</button>
+  </div>
+</div>
+
+<!-- FUTURE -->
+
+<div class="screen" id="s-future">
+  <div class="fut-shell">
+    <div class="stats">
+      <div class="stat"><div class="slbl">Dinero</div><div class="sval c-green" id="fMoney">$2,100</div></div>
+      <div class="stat"><div class="slbl">Agua</div><div class="sval c-blue" id="fWater">Sistema listo</div></div>
+      <div class="stat"><div class="slbl">Bienestar</div><div class="sval" style="color:#69f0ae" id="fWell">Bajo</div></div>
+    </div>
+    <canvas id="futureCanvas"></canvas>
+    <button class="btn-rain" id="btnRain">Avanzar el tiempo — que llueva</button>
+    <div class="bgrid">
+      <div class="bcard" id="bc0"><div class="btitle">Ahorro real</div><div class="bval">Hasta $8,400 al año por familia</div></div>
+      <div class="bcard" id="bc1"><div class="btitle">Menos enfermedades</div><div class="bval">Agua filtrada, sin contaminantes</div></div>
+      <div class="bcard" id="bc2"><div class="btitle">Cooperativa vecinal</div><div class="bval">Autosustentable, sin donaciones</div></div>
+      <div class="bcard" id="bc3"><div class="btitle">Impacto a 5 años</div><div class="bval">Mas de 200 familias beneficiadas</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL -->
+
+<div class="screen" id="s-final">
+  <div class="flogo">AguaViva</div>
+  <p class="ftag">El acceso al agua no debe ser un privilegio.<br><strong>Debe ser una garantia.</strong></p>
+  <div class="fgrid">
+    <div class="fstat"><div class="fnum">4.5M</div><div class="flbl">personas sin agua en Mexico</div></div>
+    <div class="fstat"><div class="fnum">$8.4K</div><div class="flbl">ahorro anual por familia</div></div>
+    <div class="fstat"><div class="fnum">200+</div><div class="flbl">familias beneficiadas</div></div>
+    <div class="fstat"><div class="fnum">100%</div><div class="flbl">autosustentable</div></div>
+  </div>
+  <p class="fteam">Proyecto presentado y creado por<br><strong>Lalo</strong></p>
+  <button class="btn-restart" id="btnRestart">Ver de nuevo</button>
+</div>
+
+<script>
+/* =========================================
+   PIXEL ART ENGINE
+   S = size of one "pixel" in real px
+========================================= */
+const S = 3;
+
+function px(ctx, x, y, w, h, c){
+  ctx.fillStyle = c;
+  ctx.fillRect(x*S, y*S, w*S, h*S);
+}
+function rrect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath(); ctx.fill();
+}
+
+/* ── person (grid coords) ── */
+function drawPerson(ctx, gx, gy, mood){
+  const skin = mood==='dead'?'#78909c':'#f5c7a0';
+  const shirt = mood==='dead'?'#455a64': mood==='happy'?'#00897b':'#1565c0';
+  // hair
+  px(ctx,gx+2,gy,   6,2,'#3e2723');
+  // head
+  px(ctx,gx+2,gy+2, 6,4,skin);
+  // eyes
+  px(ctx,gx+3,gy+3, 1,1,'#263238');
+  px(ctx,gx+6,gy+3, 1,1,'#263238');
+  // mouth
+  if(mood==='happy'){
+    px(ctx,gx+3,gy+5,1,1,'#bf360c');
+    px(ctx,gx+4,gy+5,2,1,'#bf360c');
+    px(ctx,gx+6,gy+5,1,1,'#bf360c');
+  } else if(mood==='dead'){
+    px(ctx,gx+3,gy+5,4,1,'#546e7a');
+  } else {
+    // sad/worried: frown
+    px(ctx,gx+3,gy+6,1,1,'#bf360c');
+    px(ctx,gx+4,gy+5,2,1,'#bf360c');
+    px(ctx,gx+6,gy+6,1,1,'#bf360c');
+  }
+  // body
+  px(ctx,gx+2,gy+7, 6,5,shirt);
+  // arms
+  px(ctx,gx+1,gy+7, 1,4,skin);
+  px(ctx,gx+8,gy+7, 1,4,skin);
+  // pants
+  px(ctx,gx+2,gy+12,3,6,'#263238');
+  px(ctx,gx+5,gy+12,3,6,'#263238');
+  // shoes
+  px(ctx,gx+1,gy+18,4,2,'#1a1a1a');
+  px(ctx,gx+5,gy+18,4,2,'#1a1a1a');
+}
+
+/* ── speech bubble ── */
+function drawBubble(ctx, gx, gy, text, bg){
+  ctx.save();
+  ctx.font = `600 ${S*3}px 'DM Sans',sans-serif`;
+  const tw = ctx.measureText(text).width;
+  const bw = tw + S*7;
+  const bh = S*9;
+  const rx = gx*S, ry = gy*S;
+  ctx.fillStyle = bg||'#fff';
+  rrect(ctx, rx, ry, bw, bh, S*2);
+  // tail
+  ctx.beginPath();
+  ctx.moveTo(rx+S*3,ry+bh);
+  ctx.lineTo(rx+S*2,ry+bh+S*4);
+  ctx.lineTo(rx+S*6,ry+bh);
+  ctx.fill();
+  ctx.fillStyle = bg==='#00e676'?'#002a12':'#111';
+  ctx.font = `600 ${S*2.8}px 'DM Sans',sans-serif`;
+  ctx.fillText(text, rx+S*3.5, ry+bh-S*2.5);
+  ctx.restore();
+}
+
+/* ── truck ── */
+function drawTruck(ctx, gx, gy){
+  // tank
+  px(ctx,gx,   gy+2, 14,8,'#1565c0');
+  px(ctx,gx+1, gy+1, 12,2,'#1976d2');
+  // cabin
+  px(ctx,gx+14,gy+2, 7,8,'#c62828');
+  px(ctx,gx+15,gy+1, 5,2,'#ef5350');
+  // windshield
+  px(ctx,gx+15,gy+3, 4,4,'#80deea');
+  // wheels
+  [[2,10],[9,10],[17,10]].forEach(([wx,wy])=>{
+    px(ctx,gx+wx,  gy+wy,4,4,'#212121');
+    px(ctx,gx+wx+1,gy+wy+1,2,2,'#757575');
+  });
+  // nozzle
+  px(ctx,gx,gy+5,2,2,'#90a4ae');
+}
+
+/* ── house ── */
+function drawHouse(ctx, gx, gy, sys){
+  // roof tiles
+  px(ctx,gx+4,gy,   8,1,'#b71c1c');
+  px(ctx,gx+3,gy+1, 10,1,'#c62828');
+  px(ctx,gx+2,gy+2, 12,1,'#d32f2f');
+  px(ctx,gx+1,gy+3, 14,2,'#e53935');
+  // walls
+  px(ctx,gx+1,gy+5, 14,11,'#795548');
+  px(ctx,gx+2,gy+6, 12,10,'#8d6e63');
+  // door
+  px(ctx,gx+6,gy+9, 4,7,'#5d4037');
+  px(ctx,gx+7,gy+12,1,1,'#ffd54f');
+  // windows
+  px(ctx,gx+2,gy+7, 3,3,'#80deea');
+  px(ctx,gx+11,gy+7,3,3,'#80deea');
+  px(ctx,gx+3,gy+7, 1,3,'rgba(255,255,255,.2)');
+  px(ctx,gx+12,gy+7,1,3,'rgba(255,255,255,.2)');
+  // system gutter + pipe
+  if(sys){
+    px(ctx,gx+1,gy+4, 14,1,'#78909c'); // gutter
+    px(ctx,gx+1,gy+5, 2,12,'#78909c'); // downpipe
+  }
+}
+
+/* ── cistern ── */
+function drawCistern(ctx, gx, gy, fill){
+  const wh = Math.floor(12*Math.max(0,Math.min(1,fill)));
+  px(ctx,gx,  gy,   10,14,'#0d47a1');
+  px(ctx,gx+1,gy+1, 8,12,'#1565c0');
+  if(wh>0) px(ctx,gx+1,gy+1+12-wh,8,wh,'#29b6f6');
+  px(ctx,gx,  gy-1, 10,1,'#546e7a'); // cap
+  // label
+  ctx.save();
+  ctx.fillStyle='rgba(255,255,255,.35)';
+  ctx.font=`bold ${S*2.2}px monospace`;
+  ctx.fillText('H2O',(gx+1)*S,(gy+9)*S);
+  ctx.restore();
+}
+
+/* ── filter ── */
+function drawFilter(ctx, gx, gy){
+  px(ctx,gx,  gy,   8,12,'#1a237e');
+  px(ctx,gx+1,gy+1, 6,10,'#283593');
+  px(ctx,gx+1,gy+2, 6,2,'#90a4ae'); // gravel
+  px(ctx,gx+1,gy+5, 6,2,'#607d8b'); // sand
+  px(ctx,gx+1,gy+8, 6,2,'#455a64'); // carbon
+  ctx.save();
+  ctx.fillStyle='rgba(255,255,255,.3)';
+  ctx.font=`bold ${S*1.8}px monospace`;
+  ctx.fillText('FILTRO',(gx-1)*S,(gy+14)*S);
+  ctx.restore();
+}
+
+/* ── skyline ── */
+function drawSkyline(ctx, W, maxH, stress){
+  const dark = stress>60;
+  const cols = dark?['#1a0808','#200d0d','#250f0f']:['#1a1a2e','#16213e','#0f3460'];
+  const blds=[
+    {x:0,w:18,h:45},{x:20,w:12,h:35},{x:34,w:16,h:60},
+    {x:52,w:18,h:42},{x:72,w:14,h:55},{x:88,w:20,h:38},
+    {x:110,w:12,h:58},{x:124,w:18,h:30},{x:144,w:16,h:50},
+    {x:162,w:18,h:44},{x:182,w:14,h:62},{x:198,w:20,h:35}
+  ];
+  const GW = Math.floor(W/S);
+  blds.forEach((b,i)=>{
+    if(b.x>=GW) return;
+    px(ctx,b.x,maxH/S-b.h,b.w,b.h,cols[i%cols.length]);
+    // windows
+    for(let r=3;r<b.h-3;r+=7)
+      for(let c=2;c<b.w-2;c+=4)
+        if(Math.random()>.4) px(ctx,b.x+c,maxH/S-b.h+r,2,3,'rgba(255,220,70,.5)');
+  });
+}
+
+/* ── cloud ── */
+function drawCloud(ctx, gx, gy, stress){
+  const c = stress>70?'#2a0808':stress>45?'#1e1520':'#1e2535';
+  px(ctx,gx,   gy+2,4,3,c);
+  px(ctx,gx+2, gy,  5,2,c);
+  px(ctx,gx+5, gy+1,5,4,c);
+  px(ctx,gx+3, gy+2,8,4,c);
+  px(ctx,gx+1, gy+4,10,2,c);
+}
+
+/* ── bucket ── */
+function drawBucket(ctx, gx, gy){
+  px(ctx,gx,  gy,  5,1,'#78909c');
+  px(ctx,gx+1,gy+1,3,4,'#0288d1');
+  px(ctx,gx,  gy+5,5,1,'#546e7a');
+  px(ctx,gx,  gy-1,1,1,'#90a4ae');
+  px(ctx,gx+4,gy-1,1,1,'#90a4ae');
+  px(ctx,gx+1,gy-2,3,1,'#90a4ae');
+}
+
+/* =========================================
+   INTRO
+========================================= */
+let introDrops=[];
+function initIntro(){
+  const cv=document.getElementById('introCanvas');
+  cv.width=window.innerWidth; cv.height=window.innerHeight;
+  const ctx=cv.getContext('2d');
+  introDrops=Array.from({length:50},()=>({
+    x:Math.random()*cv.width,
+    y:Math.random()*cv.height,
+    len:15+Math.random()*22,
+    spd:3.5+Math.random()*5,
+    a:.15+Math.random()*.4
+  }));
+  (function loop(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    introDrops.forEach(d=>{
+      ctx.strokeStyle=`rgba(41,182,246,${d.a})`;
+      ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(d.x-2,d.y+d.len); ctx.stroke();
+      d.y+=d.spd;
+      if(d.y>cv.height+d.len){ d.y=-d.len; d.x=Math.random()*cv.width; }
+    });
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* =========================================
+   GAME
+========================================= */
+let gMoney=2100, gWater=0, gStress=0;
+let gActive=false, gOver=false;
+let gPipaX=0, gPipaDir=0, gPipaVis=false;
+let gFlowAnim=0, gPipaCount=0;
+let gBubIdx=0, gBubTimer=0;
+const MAX_P=3, COST=700;
+const MSGS=['No tenemos agua','Mis hijos tienen sed','Ya pedi la pipa','Cuanto dinero nos queda'];
+const HINTS=[
+  'El salario mensual alcanza para muy poco mas',
+  'Cada pipa se lleva un tercio del ingreso semanal',
+  'Solo queda para una pipa mas',
+  'El dinero se acabo'
+];
+let gameRafId=null;
+
+function initGame(){
+  gMoney=2100; gWater=0; gStress=0;
+  gActive=false; gOver=false;
+  gPipaX=0; gPipaDir=0; gPipaVis=false;
+  gFlowAnim=0; gPipaCount=0;
+  gBubIdx=0; gBubTimer=0;
+  document.getElementById('btnPipa').disabled=false;
+  document.getElementById('btnPipa').textContent='Pedir pipa de agua  —  cuesta $700';
+  updateUI();
+  startGameLoop();
+}
+
+function updateUI(){
+  document.getElementById('moneyVal').textContent='$'+gMoney.toLocaleString();
+  document.getElementById('waterVal').textContent=gWater>0?'Con agua':'Sin agua';
+  document.getElementById('stressVal').textContent=gStress+'%';
+  const hi=Math.min(Math.floor(gStress/25),HINTS.length-1);
+  document.getElementById('gameHint').textContent=HINTS[hi];
+}
+
+function startGameLoop(){
+  cancelAnimationFrame(gameRafId);
+  const cv=document.getElementById('gameCanvas');
+  const shell=document.querySelector('.game-shell');
+  cv.width=shell.clientWidth||window.innerWidth;
+  const statsH=document.querySelector('#s-game .stats').offsetHeight||68;
+  const ctrlH=document.querySelector('.gctrl').offsetHeight||80;
+  cv.height=window.innerHeight - statsH - ctrlH - 40;
+  if(cv.height<160) cv.height=200;
+
+  const ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  const GW=Math.floor(W/S), GH=Math.floor(H/S);
+  const gndY=GH-15;
+  const pX=Math.floor(GW/2)-5, pY=gndY-21;
+  const pipaRest=Math.floor(GW*0.52);
+  if(!gPipaVis) gPipaX=GW+8;
+
+  let frame=0;
+  function tick(){
+    frame++;
+    ctx.clearRect(0,0,W,H);
+
+    // sky
+    const sr=Math.min(Math.floor(gStress*1.5),155);
+    const g=ctx.createLinearGradient(0,0,0,H*.58);
+    g.addColorStop(0,`rgb(${4+sr},${10+Math.floor(sr*.15)},${28-Math.floor(sr*.13)})`);
+    g.addColorStop(1,`rgb(${8+sr},14,${36-Math.floor(sr*.18)})`);
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H*.58);
+
+    drawSkyline(ctx,W,H*.58,gStress);
+
+    // ground
+    px(ctx,0,gndY,GW,2,'#1e1e1e');
+    for(let rx=0;rx<GW;rx+=8) px(ctx,rx,gndY,4,1,'rgba(245,197,24,.25)');
+
+    // stress clouds
+    if(gStress>=35) drawCloud(ctx,Math.floor(GW*.6),7,gStress);
+    if(gStress>=65) drawCloud(ctx,Math.floor(GW*.12),5,gStress);
+
+    // water bucket
+    if(gWater>0) drawBucket(ctx,pX+11,pY+14);
+
+    // pipa move
+    if(gPipaDir===1){
+      gPipaX=Math.max(pipaRest,gPipaX-2.8);
+      if(gPipaX<=pipaRest){ gPipaDir=0; gFlowAnim=38; }
+    } else if(gPipaDir===-1){
+      gPipaX+=2.8;
+      if(gPipaX>GW+8){ gPipaVis=false; gPipaDir=0; gActive=false;
+        if(!gOver) document.getElementById('btnPipa').disabled=false; }
+    }
+
+    // water flow line
+    if(gFlowAnim>0){
+      gFlowAnim--;
+      const fx1=pipaRest*S, fx2=(pX+1)*S, fy=(pY+15)*S;
+      ctx.strokeStyle='rgba(41,182,246,.75)';
+      ctx.lineWidth=S*1.2;
+      ctx.setLineDash([S*3,S*2]);
+      ctx.beginPath(); ctx.moveTo(fx1,fy); ctx.lineTo(fx2,fy); ctx.stroke();
+      ctx.setLineDash([]);
+      if(gFlowAnim===0){
+        gMoney=Math.max(0,gMoney-COST);
+        gWater++; gPipaCount++;
+        gStress=Math.min(100,gStress+34);
+        spawnPop();
+        updateUI();
+        gPipaDir=-1;
+        if(gMoney<=0){ setTimeout(doGameOver,1300); }
+      }
+    }
+
+    if(gPipaVis) drawTruck(ctx,Math.floor(gPipaX),gndY-14);
+
+    // person
+    const mood = gOver?'dead':gStress>65?'dead':gStress>33?'sad':'sad';
+    drawPerson(ctx,pX,pY,mood);
+
+    // bubble
+    gBubTimer++;
+    if(gBubTimer>165){ gBubTimer=0; gBubIdx=(gBubIdx+1)%MSGS.length; }
+    const msg=gOver?'Ya no queda nada':MSGS[gBubIdx];
+    const bg=gOver?'#b71c1c':'#ffffff';
+    drawBubble(ctx,pX-10,pY-14,msg,bg);
+
+    gameRafId=requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+function callPipa(){
+  if(gActive||gOver) return;
+  if(gPipaCount>=MAX_P){ doGameOver(); return; }
+  gActive=true; gPipaVis=true; gPipaDir=1;
+  const cv=document.getElementById('gameCanvas');
+  gPipaX=Math.floor(cv.width/S)+8;
+  document.getElementById('btnPipa').disabled=true;
+}
+
+function spawnPop(){
+  const el=document.createElement('div');
+  el.className='mpop';
+  el.textContent='-$'+COST;
+  el.style.left=(20+Math.random()*50)+'%';
+  el.style.top='35%';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),860);
+}
+
+function doGameOver(){
+  gOver=true;
+  document.getElementById('btnPipa').disabled=true;
+  document.getElementById('btnPipa').textContent='Sin dinero';
+  setTimeout(()=>{
+    cancelAnimationFrame(gameRafId);
+    goTo('s-blackout');
+    doBlackout();
+  },1600);
+}
+
+/* =========================================
+   BLACKOUT
+========================================= */
+function doBlackout(){
+  setTimeout(()=>document.getElementById('boT').classList.add('show'),500);
+  setTimeout(()=>document.getElementById('boS').classList.add('show'),1900);
+  setTimeout(()=>{ goTo('s-build'); initBuild(); },4400);
+}
+
+/* =========================================
+   BUILD
+========================================= */
+const STEPS=[
+  {id:'roof',   title:'Techo y canales de captacion',
+   desc:'La lluvia cae sobre los techos y las canaletas la dirigen hacia el sistema. Es gratis — solo hace falta aprovecharla.',
+   btn:'Ver la tuberia'},
+  {id:'pipe',   title:'Tuberia de conduccion',
+   desc:'El agua baja por tuberias selladas usando solo la gravedad. Sin bombas, sin electricidad, sin costo de operacion.',
+   btn:'Ver el filtro'},
+  {id:'filter', title:'Filtro de arena y grava',
+   desc:'Capas de arena, grava y carbon activo eliminan impurezas y bacterias. Agua limpia y segura sin quimicos costosos.',
+   btn:'Ver la cisterna'},
+  {id:'cistern',title:'Cisterna comunitaria',
+   desc:'El agua filtrada se almacena en cisternas compartidas. Una cooperativa vecinal la gestiona con cuotas minimas — sin depender de nadie externo.',
+   btn:'Ver el futuro'}
+];
+let bStep=-1, bParts={roof:false,pipe:false,filter:false,cistern:false};
+let bPipeW=0, bCis=0;
+let buildRafId=null;
+
+function initBuild(){
+  bStep=-1; bParts={roof:false,pipe:false,filter:false,cistern:false};
+  bPipeW=0; bCis=0;
+  document.getElementById('infoCard').classList.remove('show');
+  document.getElementById('btnNext').textContent='Ver primera parte';
+  const d=document.getElementById('dots'); d.innerHTML='';
+  STEPS.forEach((_,i)=>{ const el=document.createElement('div'); el.className='dot'; el.id='bd'+i; d.appendChild(el); });
+  startBuildLoop();
+}
+
+function startBuildLoop(){
+  cancelAnimationFrame(buildRafId);
+  const cv=document.getElementById('buildCanvas');
+  cv.width=document.querySelector('.build-inner').clientWidth||360;
+  cv.height=230;
+  const ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  const GW=Math.floor(W/S), GH=Math.floor(H/S);
+
+  const hX=Math.floor(GW/2)-8, hY=4;
+  const pfX=hX+1, pfY=hY+17;     // pipe below house
+  const fiX=Math.floor(GW*.70), fiY=Math.floor(GH/2)-5;
+  const ciX=Math.floor(GW/2)-5,  ciY=GH-17;
+
+  function bTick(){
+    ctx.clearRect(0,0,W,H);
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#04111f'); g.addColorStop(1,'#060e18');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+    // connection lines
+    function dline(x1,y1,x2,y2,col){
+      ctx.strokeStyle=col||'rgba(120,144,156,.35)';
+      ctx.lineWidth=S*.7; ctx.setLineDash([S*2,S*2]);
+      ctx.beginPath(); ctx.moveTo(x1*S,y1*S); ctx.lineTo(x2*S,y2*S); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if(bParts.pipe)    dline(hX+1,hY+16,pfX+1,pfY);
+    if(bParts.filter)  dline(pfX+1,pfY+14,fiX+4,fiY);
+    if(bParts.cistern) dline(fiX+4,fiY+12,ciX+5,ciY,'rgba(41,182,246,.3)');
+
+    if(bParts.roof)    drawHouse(ctx,hX,hY,true);
+    if(bParts.pipe){
+      if(bPipeW<14) bPipeW=Math.min(14,bPipeW+.1);
+      px(ctx,pfX+1,pfY,2,14,'#78909c');
+      px(ctx,pfX+1,pfY+14-Math.floor(bPipeW),2,Math.floor(bPipeW),'#29b6f6');
+    }
+    if(bParts.filter)  drawFilter(ctx,fiX,fiY);
+    if(bParts.cistern){
+      if(bCis<1) bCis=Math.min(1,bCis+.003);
+      drawCistern(ctx,ciX,ciY,bCis);
+    }
+
+    buildRafId=requestAnimationFrame(bTick);
+  }
+  bTick();
+}
+
+function nextStep(){
+  bStep++;
+  if(bStep>=STEPS.length){
+    cancelAnimationFrame(buildRafId);
+    goTo('s-future'); initFuture(); return;
+  }
+  const st=STEPS[bStep];
+  bParts[st.id]=true;
+  const card=document.getElementById('infoCard');
+  card.classList.remove('show');
+  setTimeout(()=>{
+    document.getElementById('infoT').textContent=st.title;
+    document.getElementById('infoD').textContent=st.desc;
+    card.classList.add('show');
+  },220);
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i<=bStep));
+  document.getElementById('btnNext').textContent=st.btn;
+}
+
+/* =========================================
+   FUTURE
+========================================= */
+let futRafId=null, futDrops=[], futRaining=false;
+let futPipeW=0, futCis=0, futFrame=0;
+let futMoneyV=2100, futActivated=false;
+
+function initFuture(){
+  futRaining=false; futDrops=[];
+  futPipeW=0; futCis=0; futFrame=0;
+  futMoneyV=2100; futActivated=false;
+  document.getElementById('btnRain').disabled=false;
+  document.getElementById('fMoney').textContent='$2,100';
+  document.getElementById('fWater').textContent='Sistema listo';
+  document.getElementById('fWell').textContent='Bajo';
+  ['bc0','bc1','bc2','bc3'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  startFutureLoop();
+}
+
+function startFutureLoop(){
+  cancelAnimationFrame(futRafId);
+  const cv=document.getElementById('futureCanvas');
+  cv.width=document.querySelector('.fut-shell').clientWidth||window.innerWidth;
+  const sH=document.querySelector('#s-future .stats').offsetHeight||68;
+  const bH=document.querySelector('.bgrid').offsetHeight||120;
+  const bnH=document.getElementById('btnRain').offsetHeight||52;
+  cv.height=window.innerHeight - sH - bH - bnH - 46;
+  if(cv.height<160) cv.height=190;
+
+  const ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  const GW=Math.floor(W/S), GH=Math.floor(H/S);
+  const gndY=GH-13;
+  const hX=Math.floor(GW/2)-8, hY=GH-33;
+  const ciX=hX-13, ciY=hY+10;
+  const pX=Math.floor(GW*.24), pY=gndY-21;
+
+  function fTick(){
+    futFrame++;
+    ctx.clearRect(0,0,W,H);
+
+    const skyC = futRaining?'#1a2430':'#0d2b1a';
+    const skyC2= futRaining?'#263040':'#1a3320';
+    const g=ctx.createLinearGradient(0,0,0,H*.55);
+    g.addColorStop(0,skyC); g.addColorStop(1,skyC2);
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H*.55);
+
+    if(futRaining) for(let cx=0;cx<GW;cx+=16) drawCloud(ctx,cx,3,45);
+
+    drawSkyline(ctx,W,H*.55,0);
+
+    // rain
+    if(futRaining){
+      if(futDrops.length<55 && futFrame%2===0)
+        futDrops.push({x:Math.random()*W,y:-18,len:12+Math.random()*20,spd:4.5+Math.random()*4,a:.35+Math.random()*.4});
+      futDrops=futDrops.filter(d=>{
+        ctx.strokeStyle=`rgba(41,182,246,${d.a})`;
+        ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(d.x-3,d.y+d.len); ctx.stroke();
+        d.y+=d.spd; return d.y<H+d.len;
+      });
+      if(futPipeW<14) futPipeW=Math.min(14,futPipeW+.07);
+      if(futCis<1)    futCis=Math.min(1,futCis+.0025);
+    }
+
+    // ground
+    px(ctx,0,gndY,GW,2,'#1e2e1e');
+    for(let rx=0;rx<GW;rx+=8) px(ctx,rx,gndY,4,1,'rgba(245,197,24,.2)');
+
+    // cistern + pipe
+    if(futRaining){
+      px(ctx,hX+1,hY+15,2,14,'#78909c');
+      px(ctx,hX+1,hY+15+14-Math.floor(futPipeW),2,Math.floor(futPipeW),'#29b6f6');
+    }
+    drawCistern(ctx,ciX,ciY,futRaining?futCis:.1);
+    drawHouse(ctx,hX,hY,true);
+
+    // person
+    const happy=futRaining&&futFrame>180;
+    drawPerson(ctx,pX,pY,happy?'happy':'sad');
+    if(happy) drawBubble(ctx,pX-4,pY-13,'Ahorramos $700 esta semana','#00e676');
+
+    // trigger benefits
+    if(futRaining&&futFrame===200&&!futActivated){
+      futActivated=true;
+      document.getElementById('fWater').textContent='Llena';
+      document.getElementById('fWell').textContent='Alto';
+      ['bc0','bc1','bc2','bc3'].forEach((id,i)=>
+        setTimeout(()=>document.getElementById(id).classList.add('show'),i*380));
+      const iv=setInterval(()=>{
+        futMoneyV=Math.min(10500,futMoneyV+100);
+        document.getElementById('fMoney').textContent='$'+Math.floor(futMoneyV).toLocaleString();
+        if(futMoneyV>=10500) clearInterval(iv);
+      },35);
+      setTimeout(()=>{ cancelAnimationFrame(futRafId); goTo('s-final'); },5000);
+    }
+
+    futRafId=requestAnimationFrame(fTick);
+  }
+  fTick();
+}
+
+function startRain(){
+  document.getElementById('btnRain').disabled=true;
+  futRaining=true;
+}
+
+/* =========================================
+   NAVIGATION
+========================================= */
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function restart(){
+  document.getElementById('boT').classList.remove('show');
+  document.getElementById('boS').classList.remove('show');
+  cancelAnimationFrame(gameRafId);
+  cancelAnimationFrame(buildRafId);
+  cancelAnimationFrame(futRafId);
+  goTo('s-intro');
+}
+
+/* =========================================
+   WIRE UP
+========================================= */
+document.getElementById('btnStart').addEventListener('click',()=>{ goTo('s-game'); initGame(); });
+document.getElementById('btnPipa').addEventListener('click', callPipa);
+document.getElementById('btnNext').addEventListener('click', nextStep);
+document.getElementById('btnRain').addEventListener('click', startRain);
+document.getElementById('btnRestart').addEventListener('click', restart);
+
+initIntro();
+</script>
+
+</body>
+</html>
